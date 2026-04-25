@@ -1,5 +1,15 @@
 // Centralized constants. Replace with API-backed enums when backend lands.
 
+export const SCHOOL_INFO = {
+  name: 'Naga Parochial School',
+  shortName: 'NPS',
+  schoolId: '403875',
+  district: 'District of Naga City',
+  division: 'Camarines Sur',
+  region: 'Region V — Bicol',
+  address: 'Peñafrancia Avenue, Naga City, Camarines Sur',
+}
+
 export const GRADE_LEVELS = [
   { id: 'PRESCHOOL', label: 'Preschool', department: 'Early Years', order: 0 },
   { id: 'KINDER', label: 'Kindergarten', department: 'Early Years', order: 1 },
@@ -39,7 +49,7 @@ export const DOCUMENT_REQUEST_TYPES = [
   { id: 'GOOD_MORAL', label: 'Good Moral Certificate', days: 3 },
   { id: 'CERT_ENROLLMENT', label: 'Certificate of Enrollment', days: 2 },
   { id: 'REPORT_CARD', label: 'Report Card (Form 138)', days: 5 },
-  { id: 'FORM_137', label: 'Permanent Record (Form 137)', days: 7 },
+  { id: 'FORM_137', label: 'Permanent Record (Form 137 / SF10)', days: 7 },
   { id: 'TRANSCRIPT', label: 'Transcript of Records', days: 5 },
 ]
 
@@ -57,11 +67,80 @@ export const SCHOOL_YEARS = [
   { id: 'SY-2022-2023', label: 'SY 2022–2023', start: '2022-08-15', end: '2023-05-26', active: false, archived: true },
 ]
 
-export const ROLES = {
-  REGISTRAR: { id: 'REGISTRAR', label: 'Registrar', color: 'ink' },
+// DepEd K-12 learning areas (SF10-aligned).
+export const SUBJECTS_ELEM = [
+  'Mother Tongue', 'Filipino', 'English', 'Mathematics', 'Science',
+  'Araling Panlipunan', 'EPP / TLE', 'MAPEH', 'Edukasyon sa Pagpapakatao',
+]
+export const SUBJECTS_JHS = [
+  'Filipino', 'English', 'Mathematics', 'Science', 'Araling Panlipunan',
+  'Edukasyon sa Pagpapakatao', 'Technology and Livelihood Education', 'MAPEH',
+]
+// SHS Core (DepEd K-12 SHS curriculum)
+export const SUBJECTS_SHS_CORE = [
+  'Oral Communication', 'Reading and Writing',
+  'Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino',
+  'Pagbasa at Pagsusuri ng Iba\'t Ibang Teksto Tungo sa Pananaliksik',
+  '21st Century Literature from the Philippines and the World',
+  'Contemporary Philippine Arts from the Regions',
+  'Media and Information Literacy',
+  'General Mathematics', 'Statistics and Probability',
+  'Earth and Life Science', 'Physical Science',
+  'Personal Development', 'Understanding Culture, Society and Politics',
+  'Introduction to the Philosophy of the Human Person',
+  'Physical Education and Health',
+]
+export const SUBJECTS_SHS_APPLIED = [
+  'English for Academic and Professional Purposes',
+  'Practical Research 1', 'Practical Research 2',
+  'Filipino sa Piling Larang', 'Empowerment Technologies',
+  'Entrepreneurship', 'Inquiries, Investigations and Immersion',
+]
+export const SUBJECTS_SHS_SPECIALIZED = {
+  STEM: ['Pre-Calculus', 'Basic Calculus', 'General Biology 1', 'General Biology 2', 'General Chemistry 1', 'General Physics 1', 'General Physics 2'],
+  ABM: ['Applied Economics', 'Business Ethics & Social Responsibility', 'Fundamentals of ABM 1', 'Fundamentals of ABM 2', 'Business Math', 'Business Finance', 'Organization & Management'],
+  HUMSS: ['Creative Writing', 'Creative Nonfiction', 'World Religions', 'Disciplines & Ideas in Social Sciences', 'Philippine Politics & Governance', 'Community Engagement', 'Trends, Networks, and Critical Thinking'],
+  GAS: ['Humanities 1', 'Humanities 2', 'Social Science 1', 'Applied Economics', 'Disaster Readiness', 'Elective 1', 'Elective 2'],
+  'TVL-ICT': ['Computer Systems Servicing NC II', 'Animation NC II', 'Programming (.Net Tech.)', 'Illustration NC II', 'Technical Drafting NC II'],
 }
 
-// Registrar is the only role — has access to every module.
+export const SHS_STRANDS = ['STEM', 'ABM', 'HUMSS', 'GAS', 'TVL-ICT']
+export const SHS_TRACKS = {
+  STEM: 'Academic', ABM: 'Academic', HUMSS: 'Academic', GAS: 'Academic',
+  'TVL-ICT': 'TVL',
+}
+export const SEMESTERS = [
+  { id: 'S1', label: '1st Semester', quarters: ['Q1', 'Q2'] },
+  { id: 'S2', label: '2nd Semester', quarters: ['Q3', 'Q4'] },
+]
+export const QUARTERS = [
+  { id: 'Q1', label: '1st Quarter', short: '1st' },
+  { id: 'Q2', label: '2nd Quarter', short: '2nd' },
+  { id: 'Q3', label: '3rd Quarter', short: '3rd' },
+  { id: 'Q4', label: '4th Quarter', short: '4th' },
+]
+
+// Helper — returns DepEd subjects for a grade level id.
+export function subjectsForGrade(glId) {
+  const order = GRADE_LEVELS.find((g) => g.id === glId)?.order ?? 0
+  if (order <= 1) return ['Language', 'Reading & Literacy', 'Mathematics', 'Makabansa', 'GMRC']
+  if (order <= 7) return SUBJECTS_ELEM
+  if (order <= 11) return SUBJECTS_JHS
+  // SHS — return Core + Applied; specialized handled per strand
+  return [...SUBJECTS_SHS_CORE, ...SUBJECTS_SHS_APPLIED]
+}
+
+export const ROLES = {
+  REGISTRAR: { id: 'REGISTRAR', label: 'Registrar', color: 'ink' },
+  TEACHER: { id: 'TEACHER', label: 'Subject Teacher', color: 'ochre' },
+}
+
+// Module-level access control. Teacher only sees their portal.
 export const ROLE_PERMISSIONS = {
-  REGISTRAR: ['dashboard', 'students', 'enrollment', 'sections', 'grades', 'attendance', 'documents', 'school-years', 'reports', 'settings'],
+  REGISTRAR: [
+    'dashboard', 'students', 'enrollment', 'sections', 'grades', 'attendance',
+    'documents', 'school-years', 'reports', 'settings',
+    'class-records', 'statistics', 'enrollment-details', 'teachers', 'sf10',
+  ],
+  TEACHER: ['teacher-dashboard', 'teacher-grades', 'teacher-classes'],
 }

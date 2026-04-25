@@ -1,16 +1,31 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { ROLES, ROLE_PERMISSIONS } from '../data/constants.js'
+import { teachers } from '../data/mock.js'
 
 const AuthContext = createContext(null)
 
-// Single-role system: Registrar only.
-const DEMO_USER = {
+const REGISTRAR_USER = {
   id: 'u-001',
   name: 'Elena Mendoza',
-  email: 'registrar@avasolutions.ph',
+  email: 'registrar@nps.edu.ph',
   role: 'REGISTRAR',
   title: 'Senior Registrar',
   initials: 'EM',
+}
+
+// Pick first teacher as the demo teacher account.
+function buildTeacherUser() {
+  const t = teachers[0]
+  if (!t) return null
+  return {
+    id: `u-${t.id}`,
+    teacherId: t.id,
+    name: `${t.honorific} ${t.firstName} ${t.lastName}`,
+    email: t.email,
+    role: 'TEACHER',
+    title: 'Subject Teacher',
+    initials: `${t.firstName[0]}${t.lastName[0]}`.toUpperCase(),
+  }
 }
 
 const STORAGE_KEY = 'ava:auth'
@@ -30,7 +45,10 @@ export function AuthProvider({ children }) {
     else localStorage.removeItem(STORAGE_KEY)
   }, [user])
 
-  const login = () => setUser(DEMO_USER)
+  const login = (role = 'REGISTRAR') => {
+    if (role === 'TEACHER') setUser(buildTeacherUser())
+    else setUser(REGISTRAR_USER)
+  }
   const logout = () => setUser(null)
 
   const hasAccess = (moduleKey) => {
@@ -38,8 +56,15 @@ export function AuthProvider({ children }) {
     return ROLE_PERMISSIONS[user.role]?.includes(moduleKey)
   }
 
+  const isTeacher = user?.role === 'TEACHER'
+  const isRegistrar = user?.role === 'REGISTRAR'
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, hasAccess, roles: ROLES, demoUser: DEMO_USER }}>
+    <AuthContext.Provider value={{
+      user, login, logout, hasAccess, roles: ROLES,
+      registrarDemo: REGISTRAR_USER, teacherDemo: buildTeacherUser(),
+      isTeacher, isRegistrar,
+    }}>
       {children}
     </AuthContext.Provider>
   )

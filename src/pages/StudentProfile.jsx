@@ -100,8 +100,11 @@ export default function StudentProfile() {
             </div>
           </div>
           <div className="flex md:flex-col gap-2 md:w-[180px] shrink-0">
-            <button className="btn-primary w-full"><Icon name="edit" size={14} /> Edit Record</button>
-            <button className="btn-secondary w-full"><Icon name="print" size={14} /> Print</button>
+            <Link to={`/students/${student.id}/sf10`} className="btn-primary w-full">
+              <Icon name="documents" size={14} /> Open SF10
+            </Link>
+            <button className="btn-secondary w-full"><Icon name="edit" size={14} /> Edit Record</button>
+            <button className="btn-secondary w-full"><Icon name="print" size={14} /> Print Profile</button>
             <button className="btn-secondary w-full text-brick-500 hover:text-brick-500" onClick={() => setConfirm(true)}>
               <Icon name="archive" size={14} /> Archive
             </button>
@@ -115,16 +118,23 @@ export default function StudentProfile() {
       {tab === 'basic' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-2">
-            <CardHeader title="Personal Information" subtitle="Basic identity and demographic details" />
+            <CardHeader title="Data Profile" subtitle="Complete identification record (NPS Data Profile sheet)" />
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <InfoRow label="Student ID" value={student.id} />
+              <InfoRow label="LRN" value={student.lrn} />
+              <InfoRow label="Year Enrolled" value={student.yearEnrolled} />
+              <InfoRow label="Date of Admission" value={formatDate(student.dateOfAdmission)} />
+              <InfoRow label="Family Name" value={student.lastName} />
               <InfoRow label="First Name" value={student.firstName} />
               <InfoRow label="Middle Name" value={student.middleName} />
-              <InfoRow label="Last Name" value={student.lastName} />
-              <InfoRow label="Gender" value={student.gender === 'M' ? 'Male' : 'Female'} />
-              <InfoRow label="Date of Birth" value={formatDate(student.birthday)} />
-              <InfoRow label="Place of Birth" value={student.birthplace} />
+              <InfoRow label="Name Extension" value={student.nameExtension || '—'} />
+              <InfoRow label="Sex / Gender" value={student.gender === 'M' ? 'Male' : 'Female'} />
               <InfoRow label="Nationality" value={student.nationality} />
               <InfoRow label="Religion" value={student.religion} />
+              <InfoRow label="Date of Birth" value={formatDate(student.birthday)} />
+              <InfoRow label="Place of Birth" value={student.birthplace} />
+              <InfoRow label="Date of Baptism" value={student.baptism ? formatDate(student.baptism.date) : '—'} />
+              <InfoRow label="Place of Baptism" value={student.baptism?.place} wide />
               <InfoRow
                 label="Home Address"
                 wide
@@ -134,10 +144,11 @@ export default function StudentProfile() {
           </Card>
           <div className="space-y-4">
             <Card>
-              <CardHeader title="Contact" />
+              <CardHeader title="Contact / CP Number" />
               <div className="space-y-3 text-[13px]">
                 <div className="flex items-center gap-2.5"><Icon name="phone" size={14} className="text-ink-400" /> <span className="font-mono text-ink-700">{student.contact.phone}</span></div>
                 <div className="flex items-center gap-2.5"><Icon name="mail" size={14} className="text-ink-400" /> <span className="text-ink-700 truncate">{student.contact.email}</span></div>
+                <div className="flex items-center gap-2.5"><Icon name="user" size={14} className="text-ink-400" /> <span className="text-ink-700 truncate">FB: {student.messengerId}</span></div>
               </div>
             </Card>
             <Card>
@@ -145,6 +156,13 @@ export default function StudentProfile() {
               <p className="font-medium text-ink-800">{student.guardian.emergencyContact.name}</p>
               <p className="text-[12.5px] text-ink-500">{student.guardian.emergencyContact.relationship}</p>
               <p className="font-mono text-[12.5px] text-ink-600 mt-1">{student.guardian.emergencyContact.phone}</p>
+            </Card>
+            <Card>
+              <CardHeader title="Quick Links" />
+              <div className="space-y-2">
+                <Link to={`/students/${student.id}/sf10`} className="btn-secondary w-full"><Icon name="documents" size={14} /> View SF10</Link>
+                <Link to={`/class-records/report-card?student=${student.id}`} className="btn-secondary w-full"><Icon name="grades" size={14} /> Report Card (F138)</Link>
+              </div>
             </Card>
           </div>
         </div>
@@ -155,13 +173,16 @@ export default function StudentProfile() {
           {['father', 'mother'].map((p) => (
             <Card key={p}>
               <CardHeader
-                title={p === 'father' ? "Father's Information" : "Mother's Information"}
+                title={p === 'father' ? "Father's Information" : "Mother's Information (Maiden)"}
                 action={student.guardian.primaryContact === p && <Badge tone="primary" dot>Primary</Badge>}
               />
               <dl className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <InfoRow label="Full Name" value={student.guardian[p].name} wide />
-                <InfoRow label="Occupation" value={student.guardian[p].occupation} />
+                {p === 'mother' && <InfoRow label="Maiden Name" value={student.guardian.mother.maidenName} wide />}
+                <InfoRow label="Occupation / Work" value={student.guardian[p].occupation} />
+                <InfoRow label="Educational Attainment" value={student.guardian[p].education} />
                 <InfoRow label="Phone" value={student.guardian[p].phone} />
+                <InfoRow label="Messenger" value={student.guardian[p].messenger} />
                 <InfoRow label="Email" value={student.guardian[p].email} wide />
               </dl>
             </Card>
