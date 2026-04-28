@@ -120,6 +120,49 @@ export const QUARTERS = [
   { id: 'Q4', label: '4th Quarter', short: '4th' },
 ]
 
+// DepEd K-12 grading components (DO 8, s. 2015) — teachers encode raw scores
+// per assessment item; the system computes the transmuted quarter grade.
+// Components: Written Work (Quizzes), Performance Tasks (Activities/Projects),
+// Quarterly Assessment (Exam).
+export const GRADE_COMPONENTS = [
+  { id: 'ww', label: 'Quizzes',    singular: 'Quiz',     deped: 'Written Work',          short: 'WW' },
+  { id: 'pt', label: 'Activities', singular: 'Activity', deped: 'Performance Tasks',     short: 'PT' },
+  { id: 'qa', label: 'Exam',       singular: 'Exam',     deped: 'Quarterly Assessment',  short: 'QA' },
+]
+
+// Weight presets per learning-area family. Editable per (section, subject).
+export const GRADE_WEIGHT_PRESETS = {
+  // DepEd default for Languages, AP, EsP
+  'Languages / AP / EsP':       { ww: 30, pt: 50, qa: 20 },
+  // DepEd default for Science, Math
+  'Math / Science':             { ww: 40, pt: 40, qa: 20 },
+  // DepEd default for MAPEH, EPP/TLE, ICT-specialization (Kenn's example)
+  'MAPEH / TLE / ICT':          { ww: 20, pt: 60, qa: 20 },
+  // SHS Core
+  'SHS Core':                   { ww: 25, pt: 50, qa: 25 },
+  // SHS Academic Track
+  'SHS Academic Track':         { ww: 25, pt: 45, qa: 30 },
+  // SHS TVL/Sports/Arts
+  'SHS TVL / Sports / Arts':    { ww: 20, pt: 60, qa: 20 },
+}
+
+// Pick a sensible default preset given a subject name.
+export function defaultWeightsForSubject(subject) {
+  const s = (subject || '').toLowerCase()
+  if (/(math|science|biology|chemistry|physics|calculus)/.test(s)) return GRADE_WEIGHT_PRESETS['Math / Science']
+  if (/(mapeh|music|arts|p\.?e|health|tle|epp|ict|technology|livelihood|computer)/.test(s)) return GRADE_WEIGHT_PRESETS['MAPEH / TLE / ICT']
+  return GRADE_WEIGHT_PRESETS['Languages / AP / EsP']
+}
+
+// DepEd transmutation (DO 8, s. 2015) — piecewise linear approximation:
+// 0 → 60, 60 → 75 (passing), 100 → 100.
+export function transmuteGrade(initial) {
+  if (initial == null || isNaN(initial)) return null
+  const v = Math.max(0, Math.min(100, Number(initial)))
+  if (v >= 60) return Math.round(75 + (v - 60) * (25 / 40))
+  return Math.round(60 + v * (15 / 60))
+}
+
 // Helper — returns DepEd subjects for a grade level id.
 export function subjectsForGrade(glId) {
   const order = GRADE_LEVELS.find((g) => g.id === glId)?.order ?? 0
